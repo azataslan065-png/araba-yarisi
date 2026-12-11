@@ -1,3 +1,4 @@
 Araç modelleri
 Şimşek: Ferrari 458 Spider modeli — vicent091036 (Sketchfab), three.js örnek deposundan alındı
 Phantom X: Car Concept — Khronos Group (Unity Fan kamu malı modelinden), CC BY 4.0
+Rüzgar GT: "Jiotto Caspita F1 Yol Arabas | www.vecarz.com" — Nic (https://sketchfab.com/heynic), CC BY 4.0
