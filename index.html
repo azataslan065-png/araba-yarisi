@@ -242,8 +242,9 @@ void main(){vec3 N=normalize(vN);vec3 col;
  if(vC.a>.9)col=vC.rgb*uBrake;else if(vC.a>.6)col=vC.rgb*1.3;else{
   float d=max(dot(N,uSun),0.);float hemi=N.y*.5+.5;
   col=vC.rgb*(uAmb*mix(.65,1.15,hemi)+uSunCol*d);
-  if(uSpec>0.){vec3 V=normalize(uCam-vW);vec3 H=normalize(V+uSun);float fr=pow(1.-max(dot(N,V),0.),3.);
-   col+=uSunCol*pow(max(dot(N,H),0.),60.)*uSpec*1.4+mix(uFog*.5,uSkyT,hemi)*(.12+fr*.5)*uSpec;}
+  float sk=vC.a<.001?1.:(vC.a<.2?vC.a*5.:0.);
+  if(uSpec>0.&&sk>0.){vec3 V=normalize(uCam-vW);vec3 H=normalize(V+uSun);float fr=pow(1.-max(dot(N,V),0.),3.);
+   col+=(uSunCol*pow(max(dot(N,H),0.),60.)*uSpec*1.4+mix(uFog*.5,uSkyT,hemi)*(.12+fr*.5)*uSpec)*sk;}
   if(vC.a>.2&&vC.a<.6){col=vC.rgb*(uAmb+uSunCol*.6)+vC.rgb*.4;}
  }
  float dist=length(uCam-vW);float f=clamp((dist-uFogR.x)/(uFogR.y-uFogR.x),0.,1.);f=f*f*(3.-2.*f);
@@ -263,17 +264,20 @@ function initGL(){CV=document.getElementById('gl');
  gl=CV.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false})||CV.getContext('experimental-webgl');
  if(!gl){alert('Bu cihaz WebGL desteklemiyor.');return false}
  P_MAIN=mkProg(VS,FS,['p','n','c']);P_PART=mkProg(VSP,FSP,['p','c','s']);P_SKY=mkProg(VSS,FSS,['p','n','c']);
- gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,1);PART.init();return true}
+ gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,1);EXT_U32=gl.getExtension('OES_element_index_uint');PART.init();return true}
 class Mesh{constructor(data){this.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);this.n=data.length/10}
  dispose(){gl.deleteBuffer(this.buf)}}
 function mesh(mb){return mb.n?new Mesh(mb.build()):null}
+let EXT_U32=null;
+class IMesh{constructor(data,idx,i32){this.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);this.ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,this.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);this.ni=idx.length;this.it=i32?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;this.n=1}
+ dispose(){gl.deleteBuffer(this.buf);gl.deleteBuffer(this.ib)}}
 function bindMesh(m){gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);gl.enableVertexAttribArray(2);
  gl.vertexAttribPointer(0,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,40,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,40,24)}
 const ID=M4.id();
 const RS={spec:0,brake:.6,alpha:1};
 function draw(m,M=ID,spec=0,brake=.6,alpha=1){if(!m)return;const u=P_MAIN.u;gl.uniformMatrix4fv(u.uM,false,M);
  if(RS.spec!==spec){gl.uniform1f(u.uSpec,spec);RS.spec=spec}if(RS.brake!==brake){gl.uniform1f(u.uBrake,brake);RS.brake=brake}if(RS.alpha!==alpha){gl.uniform1f(u.uAlpha,alpha);RS.alpha=alpha}
- bindMesh(m);gl.drawArrays(gl.TRIANGLES,0,m.n)}
+ bindMesh(m);if(m.ib){const det=M[0]*(M[5]*M[10]-M[6]*M[9])-M[4]*(M[1]*M[10]-M[2]*M[9])+M[8]*(M[1]*M[6]-M[2]*M[5]);{gl.enable(gl.CULL_FACE);gl.frontFace(det<0?gl.CW:gl.CCW)}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);gl.drawElements(gl.TRIANGLES,m.ni,m.it,0);gl.disable(gl.CULL_FACE)}else gl.drawArrays(gl.TRIANGLES,0,m.n)}
 function beginMain(VP,cam,env,fogR){const u=P_MAIN.u;gl.useProgram(P_MAIN.p);gl.disableVertexAttribArray(2);
  gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uSun,env.sun);gl.uniform3fv(u.uSunCol,env.sunCol);gl.uniform3fv(u.uAmb,env.amb);gl.uniform3fv(u.uFog,env.fog);
  gl.uniform3fv(u.uSkyT,env.skyT);gl.uniform3fv(u.uCam,cam);gl.uniform2f(u.uFogR,fogR[0],fogR[1]);gl.uniform1f(u.uSpec,0);gl.uniform1f(u.uBrake,.6);gl.uniform1f(u.uAlpha,1);RS.spec=0;RS.brake=.6;RS.alpha=1}
@@ -398,7 +402,24 @@ function buildShadow(L,W){const mb=new MB();const c=[0,0,0];const n=12;for(let i
  mb.tri([0,0,0],[Math.cos(a)*W*.62,0,Math.sin(a)*L*.56],[Math.cos(b)*W*.62,0,Math.sin(b)*L*.56],c,0,'up')}return mesh(mb)}
 function buildBeam(){const mb=new MB();const c=[.55,.5,.35];mb.tri([-.9,0,2.3],[.9,0,2.3],[6,0,26],c,.75,'up');mb.tri([-.9,0,2.3],[6,0,26],[-6,0,26],c,.75,'up');return mesh(mb)}
 const CARMESH={};
-function carMesh(id,pi){const k=id+'_'+pi;if(!CARMESH[k])CARMESH[k]=buildCar(CAR_BY[id],PAINTS[pi]);return CARMESH[k]}
+function carMesh(id,pi){const k=id+'_'+pi;if(!CARMESH[k]){const car=CAR_BY[id];CARMESH[k]=car.mdl?modelMesh(car.mdl.body,PAINTS[pi]):buildCar(car,PAINTS[pi])}return CARMESH[k]}
+// ---- gerçekçi araç modelleri (cars/*.bin) ----
+const CAR_MODEL={simsek:'ferrari',phantom:'concept'};
+function parseCarBin(ab){const dv=new DataView(ab),hl=dv.getUint32(0,true);const h=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,4,hl)));let o=4+hl;
+ const sec=s=>{const nv=s.nv,ni=s.ni;const r={nv,ni,i32:s.i32,pos:new Int16Array(ab.slice(o,o+nv*6))};o+=nv*6;r.nrm=new Int8Array(ab.slice(o,o+nv*4));o+=nv*4;r.col=new Uint8Array(ab.slice(o,o+nv*4));o+=nv*4;
+  const ib=ni*(s.i32?4:2);r.idx=s.i32?new Uint32Array(ab.slice(o,o+ib)):new Uint16Array(ab.slice(o,o+ib));o+=ib;o+=(4-o%4)%4;return r};
+ const body=sec(h.body),wheel=sec(h.wheel);return{body,wheel,wheels:h.wheels,wr:h.wr,size:h.size,credit:h.credit}}
+function modelMesh(s,paint){const nv=s.nv,D=new Float32Array(nv*10);
+ for(let i=0;i<nv;i++){const o=i*10;D[o]=s.pos[i*3]/8000;D[o+1]=s.pos[i*3+1]/8000;D[o+2]=s.pos[i*3+2]/8000;D[o+3]=s.nrm[i*4]/127;D[o+4]=s.nrm[i*4+1]/127;D[o+5]=s.nrm[i*4+2]/127;
+  const f=s.col[i*4+3],cl=f>>4,gl2=f&15;let r=s.col[i*4]/255,g=s.col[i*4+1]/255,b=s.col[i*4+2]/255,a;
+  if(cl===1){[r,g,b]=paint;a=.19}else if(cl===2){r=.03;g=.04;b=.06;a=.19}else if(cl===3){a=.19}else if(cl===4){r=.9;g=.05;b=.04;a=1}else if(cl===5){r=1;g=.97;b=.88;a=.75}
+  else if(cl===6){r=g=.05;b=.055;a=.03}else a=.02+gl2/15*.17;
+  D[o+6]=r;D[o+7]=g;D[o+8]=b;D[o+9]=a}
+ if(s.i32&&!EXT_U32)return null;return new IMesh(D,s.idx,s.i32)}
+async function loadCarModels(){await Promise.all(Object.entries(CAR_MODEL).map(async([id,f])=>{try{const r=await fetch('cars/'+f+'.bin');if(!r.ok)return;const md=parseCarBin(await r.arrayBuffer());
+  const car=CAR_BY[id];md.wheelMesh=modelMesh(md.wheel,[.5,.5,.5]);car.mdl=md;const s=car.s,wf=md.wheels.filter(w=>w.w[0]==='f'),wb=md.wheels.filter(w=>w.w[0]==='r');
+  s.L=md.size[2];s.W=md.size[0];s.wr=md.wr;if(wf.length)s.wbF=wf[0].c[2];if(wb.length)s.wbR=wb[0].c[2];
+  for(const k in CARMESH)if(k.startsWith(id+'_'))delete CARMESH[k];delete SHADOW[id]}catch(e){console.warn('model',id,e)}}))}
 let WHEEL,SHADOW={},BEAM;
 function initModels(){WHEEL=buildWheel();BEAM=buildBeam()}
 function shadowMesh(car){if(!SHADOW[car.id])SHADOW[car.id]=buildShadow(car.s.L,car.s.W*(car.formula?1.1:1));return SHADOW[car.id]}
@@ -895,6 +916,8 @@ const _m=new Float32Array(16),_w=new Float32Array(16);
 function drawCar(c,spec,alpha){const M=M4.id();M4.tr(M,c.x,c.y,c.z);M4.ry(M,c.h);M4.rx(M,-c.pitch);M4.rz(M,c.roll);
  const night=G&&G.T.theme.night;const brake=c.brk?2:(night?1:.55);
  draw(c.mesh,M,spec,brake,alpha);
+ const md=c.car.mdl;
+ if(md){for(const w of md.wheels){M4.copy(M,_w);M4.tr(_w,w.c[0],w.c[1],w.c[2]);if(w.w[0]==='f')M4.ry(_w,-c.steer*.42);M4.rx(_w,c.spin);if(w.c[0]<0)M4.sc(_w,-1,1,1);draw(md.wheelMesh,_w,.6,.6,alpha)}return}
  const wp=wheelPos(c.car),wr=c.car.s.wr;
  for(let k=0;k<4;k++){M4.copy(M,_w);M4.tr(_w,wp[k][0],wr,wp[k][1]);if(k<2)M4.ry(_w,-c.steer*.42);M4.rx(_w,c.spin);M4.sc(_w,wr,wr,wr);draw(WHEEL,_w,.15,.6,alpha)}}
 function renderRace(){const T=G.T,W=G.W,env=G.env,ps=G.players;const w=CV.width,h=CV.height;
@@ -1062,6 +1085,7 @@ function drawSettings(){const o=$('setBody'),S=SAVE.set;o.innerHTML='';$('setBac
  b1.onclick=()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(SAVE))));(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('Kayıt kodu kopyalandı')).catch(()=>prompt('Kayıt kodun:',code))};
  b2.onclick=()=>{const code=prompt('Kayıt kodunu yapıştır:');if(!code)return;try{const s=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!s.owned)throw 0;SAVE=Object.assign(SAVE,s);saveGame();toast('İlerleme yüklendi');drawSettings()}catch(e){toast('Kod geçersiz')}};
  r.appendChild(b1);r.appendChild(b2);ex.appendChild(r);o.appendChild(ex);
+ const cr=CARS.filter(c=>c.mdl&&c.mdl.credit).map(c=>c.ad+': '+c.mdl.credit);o.appendChild(el('div','',`<div style="margin-top:12px;font-size:11px;opacity:.6;line-height:1.5">Emeği geçenler<br>${cr.join('<br>')}${cr.length?'<br>':''}Sesler: Freesound.org (CC0)</div>`));
  const fs=el('div','opt','<span>Tam ekran</span>');const fb=el('button','btn g','<span>Aç / Kapat</span>');fb.style.padding='8px 14px';fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else goFull()};fs.appendChild(fb);o.appendChild(fs)}
 // ================= KONTROLLER =================
 const KEYS={};addEventListener('keydown',e=>{KEYS[e.code]=1;if(e.code==='Escape'||e.code==='KeyP')togglePause();if(e.code==='KeyC'&&G){SAVE.set.cam=(SAVE.set.cam+1)%4}});addEventListener('keyup',e=>{KEYS[e.code]=0});
@@ -1225,7 +1249,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-lastT)/1
  if(G&&(SCREEN==='race'||SCREEN==='sPause'||SCREEN==='sResult'||SCREEN==='sSettings')){if(!G.paused&&!G.ended){readInputs();updateRace(dt)}else if(G.ended&&SCREEN!=='sResult'){}renderRace();if(SCREEN==='race')hudUpdate(dt)}
  else renderShowroom(dt)}
 function goFull(){const d=document.documentElement;try{const p=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen&&d.webkitRequestFullscreen();if(p&&p.then)p.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}
-function boot(){loadGame();if(!initGL())return;initModels();resize(true);SR.view={type:SAVE.sel,paint:SAVE.paint[SAVE.sel]||0};requestAnimationFrame(frame);
+function boot(){loadGame();if(!initGL())return;initModels();loadCarModels();resize(true);SR.view={type:SAVE.sel,paint:SAVE.paint[SAVE.sel]||0};requestAnimationFrame(frame);
  const start=()=>{AU.init();AU.resume();AU.loadSamples();if(isTouch)goFull();go('sMain')};$('sIntro').addEventListener('pointerup',start,{once:true});
  document.addEventListener('pointerdown',()=>AU.resume());
  document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});

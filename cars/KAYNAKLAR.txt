@@ -1,0 +1,3 @@
+Araç modelleri
+Şimşek: Ferrari 458 Spider modeli — vicent091036 (Sketchfab), three.js örnek deposundan alındı
+Phantom X: Car Concept — Khronos Group (Unity Fan kamu malı modelinden), CC BY 4.0
