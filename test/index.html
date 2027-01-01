@@ -1306,6 +1306,11 @@ function boot(){loadGame();if(!initGL())return;initModels();loadCarModels();load
  document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
  document.addEventListener('dblclick',e=>e.preventDefault())}
 
+// ---------- Android kabuğu (APK): geri tuşu ve arka plan ----------
+window.akGeri=function(){if(SCREEN==='race'){togglePause();return true}if(SCREEN==='sPause'){togglePause();return true}
+ if(SCREEN==='sMain'||SCREEN==='sIntro')return false;if(SCREEN==='sResult'){try{endGame()}catch(e){}go('sMain');return true}
+ const b=document.querySelector('.scr.on .back');if(b){b.click();return true}go('sMain');return true};
+window.akArka=function(on){try{if(on){if(SCREEN==='race'&&G&&!G.ended&&G.cfg.mode!=='online')togglePause();AU.ctx&&AU.ctx.suspend&&AU.ctx.suspend()}else{AU.ctx&&AU.ctx.resume&&AU.ctx.resume()}}catch(e){}};
 
 // ================= THREE.JS GÖRÜNTÜ KATMANI =================
 // Fizik/yapay zekâ/arayüz eski kodda; burada yalnızca çizim var.

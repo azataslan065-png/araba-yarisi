@@ -50,3 +50,11 @@ Artifact aracı bu oturumda yoksa bunu AZAT'a açıkça söyle; panoya yazılmı
 - Her yeni değişiklik yalnız `test/` klasörüne gider. Köke, AZAT sohbette onay vermeden hiçbir şekilde dokunulmaz.
 - İki sürüm ayrı kayıt tutar (`asfaltKrali_v1` / `asfaltKrali_test_v1`), test oyuncunun kök kaydını bozmaz.
 - Kaynak kod: `src/*.js`, `build.py` ile tek `index.html` olur.
+
+## APK (AZAT'ın panodan verdiği iş, 1 Ocak 2027)
+
+- `android/` Android kabuğudur; `test/` klasörünün tamamını APK'ya gömer ve test adresiyle (`/araba-yarisi/test/`) açar. Uygulama adı "Asfalt Kralı Test", paket `com.azat.asfaltkrali`.
+- `.github/workflows/apk.yml` test APK'sını derler ve `apk-test` sürümüne yükler. Panodaki "Uygulama APK" düğmesine yalnız bu bağlanır.
+- İmza anahtarı depoda yalnız şifreli durur (`android/imza.jks.enc`); parola depo gizli değeri `IMZA_PAROLASI` (AZAT girer). İlk derlemede anahtar üretilir.
+- Kök APK'sı ve Uygulama Merkezi'ne ekleme AZAT'ın onayı olmadan yapılmaz.
+- İki parmakla yakınlaştırma kapalı (Yakinlastirma.java). Geri tuşu yarışı duraklatır (`window.akGeri`), uygulama arka plana geçince yarış durur ve ses kesilir (`window.akArka`).
