@@ -2,3 +2,10 @@ Araç modelleri
 Şimşek: Ferrari 458 Spider modeli — vicent091036 (Sketchfab), three.js örnek deposundan alındı
 Phantom X: Car Concept — Khronos Group (Unity Fan kamu malı modelinden), CC BY 4.0
 Rüzgar GT: "Jiotto Caspita F1 Yol Arabas | www.vecarz.com" — Nic (https://sketchfab.com/heynic), CC BY 4.0
+
+Model Üretme hazır kütüphanesinden araçlar:
+Kıvılcım: "Soviet Car. VAZ-2103 Zhiguli" — assg709 (https://sketchfab.com/3d-models/0afaec0b8352486b836e921c77381859), CC BY 4.0
+Boğa V8: "American Muscle car" — massive-graphisme (https://sketchfab.com/3d-models/35d0e4c2310344f88823d7dbf955af26), CC BY 4.0
+Çöl Kurdu: "Suv" — Igor Tretyakov (https://sketchfab.com/3d-models/08c8a89f535b4b8ebc20c58f77112fbc), CC BY 4.0
+Kartal R: "Concept Car 040  - public domain" — Unity Fan youtube channel (https://sketchfab.com/3d-models/9363e93183274ea1bad403ea6fe3ee79), CC BY 4.0
+Formula Z: "Little Racing Car" — Mora (https://sketchfab.com/3d-models/6d7f3fdb005741979e11ef6e10bf7ea8), CC BY 4.0
