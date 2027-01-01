@@ -12,6 +12,10 @@ on:
         default: hayir
 permissions:
   contents: write
+# Test ve kök APK'sı aynı imza anahtarını kullanır; ilk derlemede iki ayrı anahtar üretilmesin diye sırayla çalışırlar.
+concurrency:
+  group: apk-imza
+  cancel-in-progress: false
 jobs:
   derle:
     runs-on: ubuntu-latest
@@ -33,7 +37,9 @@ jobs:
             exit 1
           fi
           D="$RUNNER_TEMP/imza.jks"
-          if [ ! -f android/imza.jks.enc ] && gh release view apk-test >/dev/null 2>&1 && [ "${{ github.event.inputs.yeni_anahtar }}" != "evet" ]; then  # daha önce APK yayınlandıysa anahtar kaybolmuş demektir; yenisi güncellemeyi koparır
+          # Öbür iş akışı az önce anahtarı eklemiş olabilir: depodaki en son hâlini al.
+          git fetch -q origin main && (git checkout -q origin/main -- android/imza.jks.enc 2>/dev/null || true)
+          if [ ! -f android/imza.jks.enc ] && { gh release view apk-test >/dev/null 2>&1 || gh release view apk >/dev/null 2>&1; } && [ "${{ github.event.inputs.yeni_anahtar }}" != "evet" ]; then  # daha önce APK yayınlandıysa anahtar kaybolmuş demektir; yenisi güncellemeyi koparır
             echo "::error::Sifreli imza anahtari (android/imza.jks.enc) bulunamadi. Silindiyse git gecmisinden geri getir. Yeni anahtar uretmek guncelleme zincirini koparir; bilerek isteniyorsa elle calistirip yeni_anahtar=evet sec."
             exit 1
           fi

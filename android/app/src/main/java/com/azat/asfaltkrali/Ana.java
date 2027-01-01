@@ -17,11 +17,11 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-/* Asfalt Kralı (TEST) kabuğu: oyun APK'nın içinden, test sitesinin adresiyle açılır; yarış için internet gerekmez
+/* Asfalt Kralı kabuğu (test ve kök aynı kabuk): oyun APK'nın içinden, sitenin adresiyle açılır; yarış için internet gerekmez
    (çevrim içi yarış hariç). Yatay, tam ekran, ekran kararmaz, iki parmakla yakınlaştırma kapalı.
-   Adres test sitesinin adresi olduğu için kayıt test kaydıdır (asfaltKrali_test_v1); kök kaydına dokunmaz. */
+   Test APK'sı test adresini kullanır, kaydı test kaydıdır (asfaltKrali_test_v1); kök APK'sının kaydına dokunmaz. */
 public class Ana extends Activity {
-    private static final String EV = "azataslan065-png.github.io", YOL = "/araba-yarisi/test/";
+    private static final String EV = "azataslan065-png.github.io", YOL = BuildConfig.YOL;   // test: /araba-yarisi/test/, kök: /araba-yarisi/ (bkz. build.gradle)
     private static final String ADRES = "https://" + EV + YOL + "index.html";
     private WebView w;
 

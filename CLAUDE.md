@@ -53,8 +53,10 @@ Artifact aracı bu oturumda yoksa bunu AZAT'a açıkça söyle; panoya yazılmı
 
 ## APK (AZAT'ın panodan verdiği iş, 1 Ocak 2027)
 
-- `android/` Android kabuğudur; `test/` klasörünün tamamını APK'ya gömer ve test adresiyle (`/araba-yarisi/test/`) açar. Uygulama adı "Asfalt Kralı Test", paket `com.azat.asfaltkrali`.
+- `android/` Android kabuğudur; `test/` klasörünün tamamını APK'ya gömer ve test adresiyle (`/araba-yarisi/test/`) açar. Test: uygulama adı "Asfalt Kralı Test", paket `com.azat.asfaltkrali`.
 - `.github/workflows/apk.yml` test APK'sını derler ve `apk-test` sürümüne yükler. Panodaki "Uygulama APK" düğmesine yalnız bu bağlanır.
+- `.github/workflows/apk-kok.yml` kök APK'sını derler (`SURUM=kok`: deponun kökündeki oyun, ad "Asfalt Kralı", paket `com.azat.asfaltkrali.kok`, simgede TEST yok) ve `apk` sürümüne yükler. AZAT 1 Ocak 2027'de onayladı.
+- İki iş akışı aynı anahtarı kullanır ve sırayla çalışır (`concurrency: apk-imza`).
 - İmza anahtarı depoda yalnız şifreli durur (`android/imza.jks.enc`); parola depo gizli değeri `IMZA_PAROLASI` (AZAT girer). İlk derlemede anahtar üretilir.
-- Kök APK'sı ve Uygulama Merkezi'ne ekleme AZAT'ın onayı olmadan yapılmaz.
+- Uygulama Merkezi'ne ekleme AZAT'ın işidir; Claude eklemez.
 - İki parmakla yakınlaştırma kapalı (Yakinlastirma.java). Geri tuşu yarışı duraklatır (`window.akGeri`), uygulama arka plana geçince yarış durur ve ses kesilir (`window.akArka`).

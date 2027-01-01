@@ -1,20 +1,26 @@
 plugins { id 'com.android.application' }
-// TEST sürümü APK'ya gömülür: depodaki test/ klasörünün tamamı (oyun, modeller, dokular, sesler, gökyüzü).
-// Uygulama internet olmadan da kendi kopyasından açılır (bkz. Ana.ver). Yalnız çevrim içi yarış internet ister.
-def kaynak = file('../../test'), hedef = file('build/site')
+// İki sürüm aynı kabuktan derlenir. SURUM=kok → kök (yayındaki) sürüm: deponun kökündeki oyun, "Asfalt Kralı".
+// Aksi hâlde TEST sürümü: test/ klasörü, "Asfalt Kralı Test". Oyunun bütün dosyaları APK'ya gömülür; yarış için
+// internet gerekmez (bkz. Ana.ver). Yalnız çevrim içi yarış internet ister.
+def KOK = System.getenv('SURUM') == 'kok'
+def kaynak = file(KOK ? '../..' : '../../test'), hedef = file('build/site')
+def OYUN = ['index.html', 'lib', 'tex', 'props', 'cars', 'ses', 'gok']
 hedef.deleteDir(); hedef.mkdirs()
-kaynak.eachFileRecurse { f -> if (f.isFile() && !f.name.endsWith('.txt')) { def y = new File(hedef, kaynak.toPath().relativize(f.toPath()).toString()); y.parentFile.mkdirs(); y.bytes = f.bytes } }
+OYUN.each { ad -> def k = new File(kaynak, ad); if (!k.exists()) return
+    if (k.isFile()) { new File(hedef, ad).bytes = k.bytes } else {
+        k.eachFileRecurse { f -> if (f.isFile() && !f.name.endsWith('.txt')) { def y = new File(hedef, kaynak.toPath().relativize(f.toPath()).toString()); y.parentFile.mkdirs(); y.bytes = f.bytes } } } }
 def NO = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
 android {
     namespace 'com.azat.asfaltkrali'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.azat.asfaltkrali'
+        applicationId KOK ? 'com.azat.asfaltkrali.kok' : 'com.azat.asfaltkrali'
         minSdk 24
         targetSdk 34
         versionCode NO
         versionName '1.0.' + NO
-        resValue 'string', 'app_name', 'Asfalt Kralı Test'
+        resValue 'string', 'app_name', KOK ? 'Asfalt Kralı' : 'Asfalt Kralı Test'
+        buildConfigField 'String', 'YOL', KOK ? '"/araba-yarisi/"' : '"/araba-yarisi/test/"'
     }
     signingConfigs {
         imza {
@@ -32,7 +38,7 @@ android {
     }
     buildTypes { release { minifyEnabled false; signingConfig signingConfigs.imza } }
     buildFeatures { buildConfig true }
-    sourceSets { main.assets.srcDirs = ['build/site'] }
+    sourceSets { main.assets.srcDirs = ['build/site']; main.res.srcDirs = ['src/main/res', KOK ? 'src/kok/res' : 'src/deneme/res'] }
     androidResources { noCompress += ['glb', 'bin', 'jpg', 'mp3', 'wav', 'json', 'js', 'html'] }
     lint { checkReleaseBuilds false; abortOnError false }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
