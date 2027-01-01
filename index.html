@@ -994,15 +994,16 @@ function renderRace(){const T=G.T,W=G.W,env=G.env,ps=G.players;const w=CV.width,
  gl.viewport(0,0,w,h)}
 
 // ================= KAYIT =================
-const SKEY='asfaltKrali_v1';
+const SKEY=(/\/test\//.test(location.pathname)?'asfaltKrali_test_v1':'asfaltKrali_v1');
 const isTouch='ontouchstart' in window||navigator.maxTouchPoints>0;
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let SAVE={money:3000,owned:{kivilcim:1},sel:'kivilcim',paint:{kivilcim:0},upg:{},best:{},career:{unl:1,run:null,won:{}},name:'Oyuncu',stats:{races:0,wins:0},
  set:{ctrl:isTouch?0:1,auto:1,sens:1,inv:0,cal:0,q:1,sfx:80,mus:45,cam:0,vib:1}};
 function loadGame(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s){SAVE=Object.assign(SAVE,s);SAVE.set=Object.assign({ctrl:isTouch?0:1,auto:1,sens:1,inv:0,cal:0,q:1,sfx:80,mus:45,cam:0,vib:1},s.set||{})}}catch(e){}}
 function saveGame(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE))}catch(e){}}
-function loadGhost(k){try{return JSON.parse(localStorage.getItem('ak_ghost_'+k)||'null')}catch(e){return null}}
-function saveGhost(k,d){try{localStorage.setItem('ak_ghost_'+k,JSON.stringify(d))}catch(e){}}
+const GKEY=/\/test\//.test(location.pathname)?'ak_test_ghost_':'ak_ghost_';
+function loadGhost(k){try{return JSON.parse(localStorage.getItem(GKEY+k)||'null')}catch(e){return null}}
+function saveGhost(k,d){try{localStorage.setItem(GKEY+k,JSON.stringify(d))}catch(e){}}
 const upgOf=id=>SAVE.upg[id]||(SAVE.upg[id]=[0,0,0,0,0,0]);
 const money=n=>'₺ '+Math.round(n).toLocaleString('tr-TR');
 function toast(t,ms=2200){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms)}

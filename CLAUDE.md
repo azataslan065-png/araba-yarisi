@@ -32,3 +32,11 @@ Bu kural hem Claude hem Claude Duet için, bütün sohbetlerde ve bütün depola
 5. Panodaki "Uygulama APK" düğmesine yalnız test APK'sı bağlanır, kök sürüm bağlanmaz.
 
 Artifact aracı bu oturumda yoksa bunu AZAT'a açıkça söyle; panoya yazılmış gibi davranma. Yeni depo açılınca bu dosya oraya da eklenir.
+
+## Kök ve test (AZAT, 1 Ocak 2027)
+
+- Kök (yayındaki) sürüm: deponun kökü → https://azataslan065-png.github.io/araba-yarisi/
+- Test sürümü: `test/` klasörü → https://azataslan065-png.github.io/araba-yarisi/test/
+- Her yeni değişiklik yalnız `test/` klasörüne gider. Köke, AZAT sohbette onay vermeden hiçbir şekilde dokunulmaz.
+- İki sürüm ayrı kayıt tutar (`asfaltKrali_v1` / `asfaltKrali_test_v1`), test oyuncunun kök kaydını bozmaz.
+- Kaynak kod: `src/*.js`, `build.py` ile tek `index.html` olur.
